@@ -3,384 +3,303 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hoja de Presupuesto · Evaluación de Inversión, Flujos, VAN y TIR</title>
+  <title>Presupuesto de Capital · Inversión Neta, Flujos, VAN y TIR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="workbench" id="workbench">
     <!-- ===================================================================== -->
-    <!-- PANEL LATERAL IZQUIERDO: INSPECTOR DE DATOS                           -->
+    <!-- PANEL LATERAL IZQUIERDO                                               -->
     <!-- ===================================================================== -->
-    <aside class="sidebar no-print" aria-label="Panel de captura de datos">
+    <aside class="sidebar no-print" aria-label="Panel de datos">
       <div class="sb-brand">
-        <div class="sb-brand-row">
-          <h1 class="sb-title">Hoja de Presupuesto</h1>
-          <span class="sb-badge">MXN</span>
-        </div>
-        <p class="sb-sub">Inversión Neta · Flujos · VAN · TIR · Método de Pago</p>
+        <h1 class="sb-title">Presupuesto de Capital</h1>
       </div>
 
-      <!-- Selector de modo -->
       <div class="sb-modes" role="tablist">
-        <button type="button" class="sb-mode-btn is-active" data-mode="single">1 · Proyecto Individual</button>
-        <button type="button" class="sb-mode-btn" data-mode="compare">2 · Comparativa A / B</button>
+        <button type="button" class="sb-mode-btn is-active" data-mode="single">Individual</button>
+        <button type="button" class="sb-mode-btn" data-mode="compare">Comparativa</button>
       </div>
 
-      <!-- Selector de ejemplo + Vaciar + Expandir todo -->
       <div class="sb-preset-bar">
-        <div class="sb-preset-head">
-          <label class="sb-preset-label" for="presetSelect">Caso precargado</label>
-          <div style="display:flex;gap:10px;">
-            <button type="button" class="sb-link-btn" id="btnExpandAll">Expandir todo</button>
-            <button type="button" class="sb-link-btn" id="btnReset">Limpiar</button>
-          </div>
-        </div>
-        <div class="sb-preset-row">
-          <select id="presetSelect" class="in-sel">
-            <option value="bajio">Manufacturas del Bajío (Individual)</option>
-            <option value="alfa_selectos">ALFA · Equipos Selectos (Individual)</option>
-            <option value="alfa_maquinas">ALFA · Máquinas del Bajío (Individual)</option>
-            <option value="alfa_comp">ALFA · Selectos vs Máquinas (Comparativa)</option>
-            <option value="pelusa">La Mano de Dios · Pelusa vs Dieguito</option>
-          </select>
-          <button type="button" class="btn btn-primary" id="btnLoadPreset">Cargar</button>
-        </div>
-        <a href="#resultsAnchor" class="btn mobile-jump-results" style="text-align:center;text-decoration:none;">Ver tablas de resultados ↓</a>
+        <select id="presetSelect" class="in-sel" aria-label="Cargar caso de ejemplo">
+          <option value="bajio">Manufacturas del Bajío</option>
+          <option value="alfa_selectos">ALFA · Equipos Selectos</option>
+          <option value="alfa_maquinas">ALFA · Máquinas del Bajío</option>
+          <option value="alfa_comp">ALFA · Comparativa (A vs B)</option>
+          <option value="pelusa">Pelusa vs Dieguito</option>
+        </select>
+        <button type="button" class="btn" id="btnReset">Limpiar</button>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- INSPECTOR MODO 1: PROYECTO INDIVIDUAL                               -->
-      <!-- =================================================================== -->
+      <!-- INSPECTOR MODO 1: INDIVIDUAL -->
       <div class="sb-body" id="sbSingle">
-        <!-- 1. Parámetros Generales -->
         <details class="sb-group" open>
-          <summary>
-            <span class="sb-sum-left"><span class="sb-step-dot">1</span> Parámetros generales</span>
-            <span class="sb-sum-right"><span id="badgeS1">5a · 12%</span><span class="sb-chevron"></span></span>
-          </summary>
+          <summary>Datos generales</summary>
           <div class="sb-fields">
             <div class="sb-col">
-              <label for="sName">Nombre del proyecto o empresa</label>
+              <label for="sName">Proyecto</label>
               <input type="text" id="sName" class="in-txt">
             </div>
             <div class="sb-row">
-              <label for="sProjectType">Tipo de proyecto</label>
+              <label for="sProjectType">Tipo</label>
               <select id="sProjectType" class="in-sel">
-                <option value="Reemplazo / Sustitución">Reemplazo / Sustitución</option>
-                <option value="Expansión / Proyecto Nuevo">Expansión / Nuevo</option>
+                <option value="Reemplazo / Sustitución">Reemplazo</option>
+                <option value="Expansión / Proyecto Nuevo">Expansión</option>
                 <option value="Modernización / Mejora">Modernización</option>
               </select>
             </div>
             <div class="sb-row">
-              <label for="sYears">Vida útil</label>
-              <div class="in-group"><input type="number" id="sYears" class="in-num" min="1" max="20" step="1"><span class="in-addon in-addon-r">años</span></div>
+              <label for="sYears">Vida útil (años)</label>
+              <input type="number" id="sYears" class="in-num" min="1" max="20" step="1">
             </div>
             <div class="sb-row">
-              <label for="sDiscountRate">Costo de capital (i)</label>
-              <div class="in-group"><input type="number" id="sDiscountRate" class="in-num" step="0.1"><span class="in-addon in-addon-r">%</span></div>
+              <label for="sDiscountRate">Costo de capital (%)</label>
+              <input type="number" id="sDiscountRate" class="in-num" step="0.1">
             </div>
             <div class="sb-row">
-              <label for="sTaxRate">Tasa de ISR / impuestos</label>
-              <div class="in-group"><input type="number" id="sTaxRate" class="in-num" min="0" max="100" step="0.5"><span class="in-addon in-addon-r">%</span></div>
+              <label for="sTaxRate">Tasa ISR (%)</label>
+              <input type="number" id="sTaxRate" class="in-num" min="0" max="100" step="0.5">
             </div>
             <div class="sb-row">
-              <label for="sMinPartnerRate">Mínimo socios (opcional)</label>
-              <div class="in-group"><input type="number" id="sMinPartnerRate" class="in-num" step="0.1" placeholder="—"><span class="in-addon in-addon-r">%</span></div>
+              <label for="sMinPartnerRate">Mínimo socios (%)</label>
+              <input type="number" id="sMinPartnerRate" class="in-num" step="0.1" placeholder="Opcional">
             </div>
-            <label class="sb-check">
-              <input type="checkbox" id="sAllowLossTaxShield" checked>
-              Aplicar ahorro fiscal si UAII es negativa
-            </label>
           </div>
         </details>
 
-        <!-- 2. Inversión Inicial y Equipo Anterior -->
         <details class="sb-group" open>
-          <summary>
-            <span class="sb-sum-left"><span class="sb-step-dot">2</span> Inversión y equipo anterior</span>
-            <span class="sb-sum-right"><span id="badgeS2">$0</span><span class="sb-chevron"></span></span>
-          </summary>
+          <summary>Inversión y equipo anterior</summary>
           <div class="sb-fields">
             <div class="sb-row">
-              <label for="sEquipCost">Costo del equipo nuevo</label>
-              <div class="in-group"><span class="in-addon">$</span><input type="number" id="sEquipCost" class="in-num" step="1000"></div>
+              <label for="sEquipCost">Equipo nuevo ($)</label>
+              <input type="number" id="sEquipCost" class="in-num" step="1000">
             </div>
             <div class="sb-row">
-              <label for="sInstallCost">Flete e instalación</label>
-              <div class="in-group"><span class="in-addon">$</span><input type="number" id="sInstallCost" class="in-num" step="1000"></div>
+              <label for="sInstallCost">Flete e instalación ($)</label>
+              <input type="number" id="sInstallCost" class="in-num" step="1000">
             </div>
             <div class="sb-row">
-              <label for="sWorkingCap">Capital de trabajo inicial</label>
-              <div class="in-group"><span class="in-addon">$</span><input type="number" id="sWorkingCap" class="in-num" step="1000"></div>
+              <label for="sWorkingCap">Capital de trabajo ($)</label>
+              <input type="number" id="sWorkingCap" class="in-num" step="1000">
             </div>
             <label class="sb-check">
               <input type="checkbox" id="sHasReplacement" checked>
-              <strong>Reemplazo: incluye venta de equipo anterior</strong>
+              Reemplazo de equipo anterior
             </label>
 
             <div id="replacementFields" class="sb-sub">
               <div class="sb-row">
-                <label for="sOldAssetMode">Valor en libros anterior</label>
+                <label for="sOldAssetMode">Valor en libros</label>
                 <select id="sOldAssetMode" class="in-sel">
-                  <option value="direct">Capturar monto ($)</option>
-                  <option value="history">Calcular desde historial</option>
+                  <option value="direct">Monto directo</option>
+                  <option value="history">Desde historial</option>
                 </select>
               </div>
               <div id="oldAssetDirectPane" class="sb-row">
-                <label for="sOldBookValue">Valor en libros actual</label>
-                <div class="in-group"><span class="in-addon">$</span><input type="number" id="sOldBookValue" class="in-num" step="1000"></div>
+                <label for="sOldBookValue">Valor en libros ($)</label>
+                <input type="number" id="sOldBookValue" class="in-num" step="1000">
               </div>
               <div id="oldAssetHistoryPane" class="is-hidden">
-                <p class="sb-help">Calcula depreciación acumulada y valor en libros con el historial del equipo actual.</p>
-                <div class="sb-pair mt-xs">
-                  <div class="sb-col">
-                    <label for="sOldOrigCost">Costo original</label>
-                    <div class="in-group"><span class="in-addon">$</span><input type="number" id="sOldOrigCost" class="in-num" step="10000"></div>
-                  </div>
-                  <div class="sb-col">
-                    <label for="sOldOrigSalvage">Residual original</label>
-                    <div class="in-group"><span class="in-addon">$</span><input type="number" id="sOldOrigSalvage" class="in-num" step="10000"></div>
-                  </div>
+                <div class="sb-pair">
+                  <div class="sb-col"><label for="sOldOrigCost">Costo orig. ($)</label><input type="number" id="sOldOrigCost" class="in-num" step="10000"></div>
+                  <div class="sb-col"><label for="sOldOrigSalvage">Residual ($)</label><input type="number" id="sOldOrigSalvage" class="in-num" step="10000"></div>
                 </div>
                 <div class="sb-pair mt-xs">
-                  <div class="sb-col">
-                    <label for="sOldOrigLife">Vida original</label>
-                    <div class="in-group"><input type="number" id="sOldOrigLife" class="in-num" min="1" max="50" step="1"><span class="in-addon in-addon-r">años</span></div>
-                  </div>
-                  <div class="sb-col">
-                    <label for="sOldYearsUsed">Años de uso</label>
-                    <div class="in-group"><input type="number" id="sOldYearsUsed" class="in-num" min="0" max="50" step="1"><span class="in-addon in-addon-r">años</span></div>
-                  </div>
+                  <div class="sb-col"><label for="sOldOrigLife">Vida (años)</label><input type="number" id="sOldOrigLife" class="in-num" min="1" max="50" step="1"></div>
+                  <div class="sb-col"><label for="sOldYearsUsed">Años de uso</label><input type="number" id="sOldYearsUsed" class="in-num" min="0" max="50" step="1"></div>
                 </div>
                 <div class="sb-calc-strip mt-xs" id="oldHistorySummary"></div>
               </div>
 
               <div class="sb-row">
-                <label for="sOldSaleMode">Precio venta equipo ant.</label>
+                <label for="sOldSaleMode">Venta anterior</label>
                 <select id="sOldSaleMode" class="in-sel">
                   <option value="amount">Monto fijo ($)</option>
-                  <option value="pctBook">% del valor en libros</option>
+                  <option value="pctBook">% valor libros</option>
                 </select>
               </div>
               <div id="oldSaleAmountPane" class="sb-row">
-                <label for="sOldSalePrice">Precio venta / toma</label>
-                <div class="in-group"><span class="in-addon">$</span><input type="number" id="sOldSalePrice" class="in-num" step="1000"></div>
+                <label for="sOldSalePrice">Precio venta ($)</label>
+                <input type="number" id="sOldSalePrice" class="in-num" step="1000">
               </div>
               <div id="oldSalePctPane" class="sb-row is-hidden">
-                <label for="sOldSalePctOfBook">% sobre valor en libros</label>
-                <div class="in-group"><input type="number" id="sOldSalePctOfBook" class="in-num" step="1"><span class="in-addon in-addon-r">%</span></div>
+                <label for="sOldSalePctOfBook">% valor libros</label>
+                <input type="number" id="sOldSalePctOfBook" class="in-num" step="1">
               </div>
             </div>
           </div>
         </details>
 
-        <!-- 3. Depreciación y Valor Terminal -->
         <details class="sb-group">
-          <summary>
-            <span class="sb-sum-left"><span class="sb-step-dot">3</span> Depreciación y valor terminal</span>
-            <span class="sb-sum-right"><span id="badgeS3">$0</span><span class="sb-chevron"></span></span>
-          </summary>
+          <summary>Depreciación y valor terminal</summary>
           <div class="sb-fields">
             <div class="sb-row">
-              <label for="sResidualMode">Valor residual / venta Año N</label>
+              <label for="sResidualMode">Valor residual</label>
               <select id="sResidualMode" class="in-sel">
                 <option value="amount">Monto fijo ($)</option>
-                <option value="pctCost">% del costo total</option>
+                <option value="pctCost">% costo total</option>
               </select>
             </div>
             <div id="resAmountPane" class="sb-row">
-              <label for="sSalvageSalePrice">Precio venta / recup.</label>
-              <div class="in-group"><span class="in-addon">$</span><input type="number" id="sSalvageSalePrice" class="in-num" step="1000"></div>
+              <label for="sSalvageSalePrice">Venta final ($)</label>
+              <input type="number" id="sSalvageSalePrice" class="in-num" step="1000">
             </div>
             <div id="resPctPane" class="sb-row is-hidden">
-              <label for="sResidualPctOfCost">% sobre costo total</label>
-              <div class="in-group"><input type="number" id="sResidualPctOfCost" class="in-num" step="1"><span class="in-addon in-addon-r">%</span></div>
+              <label for="sResidualPctOfCost">% costo total</label>
+              <input type="number" id="sResidualPctOfCost" class="in-num" step="1">
             </div>
             <label class="sb-check">
               <input type="checkbox" id="sSameBookAsSalvage">
-              Valor en libros Año N = Valor residual (sin ISR final)
+              Valor en libros final = Valor residual
             </label>
             <div id="finalBookPane" class="sb-row">
-              <label for="sFinalBookValue">Valor en libros Año N</label>
-              <div class="in-group"><span class="in-addon">$</span><input type="number" id="sFinalBookValue" class="in-num" step="1000"></div>
+              <label for="sFinalBookValue">Valor en libros final ($)</label>
+              <input type="number" id="sFinalBookValue" class="in-num" step="1000">
             </div>
             <div class="sb-row">
-              <label for="sWcRecoveryPct">Recuperación cap. trabajo</label>
-              <div class="in-group"><input type="number" id="sWcRecoveryPct" class="in-num" min="0" max="100" step="5"><span class="in-addon in-addon-r">%</span></div>
+              <label for="sWcRecoveryPct">Recup. cap. trabajo (%)</label>
+              <input type="number" id="sWcRecoveryPct" class="in-num" min="0" max="100" step="5">
             </div>
             <label class="sb-check">
               <input type="checkbox" id="sUseIncrementalDep">
-              Depreciación incremental (restar dep. equipo anterior)
+              Depreciación incremental (− dep. anterior)
             </label>
             <label class="sb-check">
               <input type="checkbox" id="sDeductOldSalvage">
-              Restar valor residual del equipo anterior en Año N
+              Restar residual del equipo anterior
+            </label>
+            <label class="sb-check">
+              <input type="checkbox" id="sAllowLossTaxShield" checked>
+              Ahorro fiscal si UAII es negativa
             </label>
           </div>
         </details>
 
-        <!-- 4. Operación (Años 1 a N) -->
         <details class="sb-group" open>
-          <summary>
-            <span class="sb-sum-left"><span class="sb-step-dot">4</span> Operación anual (Años 1–N)</span>
-            <span class="sb-sum-right"><span id="badgeS4">Tasas</span><span class="sb-chevron"></span></span>
-          </summary>
+          <summary>Operación anual</summary>
           <div class="sb-fields">
             <div class="sb-subtabs" role="tablist">
-              <button type="button" class="sb-subtab is-active" data-op-mode="growth">Tasas crec.</button>
-              <button type="button" class="sb-subtab" data-op-mode="savings">Aum. y ahorros</button>
+              <button type="button" class="sb-subtab is-active" data-op-mode="growth">Tasas</button>
+              <button type="button" class="sb-subtab" data-op-mode="savings">Ahorros</button>
               <button type="button" class="sb-subtab" data-op-mode="beforeAfter">Actual vs nueva</button>
-              <button type="button" class="sb-subtab" data-op-mode="direct">Flujos directos</button>
+              <button type="button" class="sb-subtab" data-op-mode="direct">Directos</button>
             </div>
 
-            <!-- Modo 1: Tasas -->
             <div id="opPaneGrowth" class="op-pane is-active">
-              <div class="sb-row mt-xs"><label for="sRevY1">Ingresos Año 1</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="sRevY1" class="in-num" step="1000"></div></div>
-              <div class="sb-row mt-xs"><label for="sRevGrowth">Crecimiento ingresos</label><div class="in-group"><input type="number" id="sRevGrowth" class="in-num" step="0.5"><span class="in-addon in-addon-r">%</span></div></div>
-              <div class="sb-row mt-xs"><label for="sVarCostPct">Costos variables</label><div class="in-group"><input type="number" id="sVarCostPct" class="in-num" min="0" max="100" step="0.5"><span class="in-addon in-addon-r">%</span></div></div>
-              <div class="sb-row mt-xs"><label for="sFixedY1">Gastos fijos Año 1</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="sFixedY1" class="in-num" step="1000"></div></div>
-              <div class="sb-row mt-xs"><label for="sFixedGrowth">Crecimiento gastos fijos</label><div class="in-group"><input type="number" id="sFixedGrowth" class="in-num" step="0.5"><span class="in-addon in-addon-r">%</span></div></div>
+              <div class="sb-row mt-xs"><label for="sRevY1">Ingresos Año 1 ($)</label><input type="number" id="sRevY1" class="in-num" step="1000"></div>
+              <div class="sb-row mt-xs"><label for="sRevGrowth">Crec. ingresos (%)</label><input type="number" id="sRevGrowth" class="in-num" step="0.5"></div>
+              <div class="sb-row mt-xs"><label for="sVarCostPct">Costos variables (%)</label><input type="number" id="sVarCostPct" class="in-num" min="0" max="100" step="0.5"></div>
+              <div class="sb-row mt-xs"><label for="sFixedY1">Gastos fijos Año 1 ($)</label><input type="number" id="sFixedY1" class="in-num" step="1000"></div>
+              <div class="sb-row mt-xs"><label for="sFixedGrowth">Crec. gastos fijos (%)</label><input type="number" id="sFixedGrowth" class="in-num" step="0.5"></div>
             </div>
 
-            <!-- Modo 2: Aumentos y Ahorros -->
             <div id="opPaneSavings" class="op-pane mt-xs">
-              <p class="sb-help">Capture por año el aumento en ventas, disminución en mano de obra (M.O.) y ahorro en materia prima (M.P.).</p>
-              <table class="sb-mini-table mt-xs">
-                <thead>
-                  <tr>
-                    <th style="width:28px;">Año</th>
-                    <th>Aum. Ventas</th>
-                    <th>Dism. M.O.</th>
-                    <th>Ahorro M.P.</th>
-                  </tr>
-                </thead>
+              <table class="sb-mini-table">
+                <thead><tr><th style="width:28px;">Año</th><th>Ventas</th><th>M.O.</th><th>M.P.</th></tr></thead>
                 <tbody id="savingsInputBody"></tbody>
               </table>
             </div>
 
-            <!-- Modo 3: Situación actual vs nueva -->
             <div id="opPaneBeforeAfter" class="op-pane mt-xs">
-              <p class="sb-help">Compare las ventas y costos de producción actuales contra los propuestos.</p>
-              <div class="sb-row mt-xs"><label for="sSalesCurrent">Ventas actuales</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="sSalesCurrent" class="in-num" step="10000"></div></div>
-              <div class="sb-row mt-xs"><label for="sSalesProposed">Ventas nuevas</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="sSalesProposed" class="in-num" step="10000"></div></div>
-              <div class="sb-row mt-xs"><label for="sCostsCurrent">Costos actuales (MP+MO)</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="sCostsCurrent" class="in-num" step="10000"></div></div>
-              <div class="sb-row mt-xs"><label for="sCostsProposed">Costos nuevos (MP+MO)</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="sCostsProposed" class="in-num" step="10000"></div></div>
+              <div class="sb-row"><label for="sSalesCurrent">Ventas actuales ($)</label><input type="number" id="sSalesCurrent" class="in-num" step="10000"></div>
+              <div class="sb-row mt-xs"><label for="sSalesProposed">Ventas nuevas ($)</label><input type="number" id="sSalesProposed" class="in-num" step="10000"></div>
+              <div class="sb-row mt-xs"><label for="sCostsCurrent">Costos actuales ($)</label><input type="number" id="sCostsCurrent" class="in-num" step="10000"></div>
+              <div class="sb-row mt-xs"><label for="sCostsProposed">Costos nuevos ($)</label><input type="number" id="sCostsProposed" class="in-num" step="10000"></div>
               <div class="sb-calc-strip mt-xs" id="beforeAfterSummary"></div>
             </div>
 
-            <!-- Modo 4: Flujos directos -->
             <div id="opPaneDirect" class="op-pane mt-xs">
               <table class="sb-mini-table">
-                <thead><tr><th style="width:45px;">Año</th><th>Flujo Operativo Neto (FNEO $)</th></tr></thead>
+                <thead><tr><th style="width:45px;">Año</th><th>Flujo Operativo ($)</th></tr></thead>
                 <tbody id="directFlowsBody"></tbody>
               </table>
             </div>
           </div>
         </details>
 
-        <!-- 5. Interpolación TIR -->
         <details class="sb-group">
-          <summary>
-            <span class="sb-sum-left"><span class="sb-step-dot">5</span> Interpolación TIR (tasas ref.)</span>
-            <span class="sb-sum-right"><span id="badgeS5">12% / 16%</span><span class="sb-chevron"></span></span>
-          </summary>
+          <summary>Interpolación de TIR</summary>
           <div class="sb-fields">
-            <p class="sb-help">Tasas de prueba para elaborar las tablas de descuento e interpolación lineal de TIR.</p>
             <div class="sb-pair">
-              <div class="sb-col">
-                <label for="sInterpRate1">Tasa ref. 1</label>
-                <div class="in-group"><input type="number" id="sInterpRate1" class="in-num" step="0.5"><span class="in-addon in-addon-r">%</span></div>
-              </div>
-              <div class="sb-col">
-                <label for="sInterpRate2">Tasa ref. 2</label>
-                <div class="in-group"><input type="number" id="sInterpRate2" class="in-num" step="0.5"><span class="in-addon in-addon-r">%</span></div>
-              </div>
+              <div class="sb-col"><label for="sInterpRate1">Tasa ref. 1 (%)</label><input type="number" id="sInterpRate1" class="in-num" step="0.5"></div>
+              <div class="sb-col"><label for="sInterpRate2">Tasa ref. 2 (%)</label><input type="number" id="sInterpRate2" class="in-num" step="0.5"></div>
             </div>
             <div class="sb-col">
-              <label for="sInterpMode">Criterio de tablas</label>
+              <label for="sInterpMode">Tablas a mostrar</label>
               <select id="sInterpMode" class="in-sel">
-                <option value="both">Elaborar ambas tablas</option>
-                <option value="smartSingle">Decidir tasa útil con costo de capital (1 tabla)</option>
+                <option value="both">Ambas tasas</option>
+                <option value="smartSingle">Solo tasa útil (con costo capital)</option>
               </select>
             </div>
           </div>
         </details>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- INSPECTOR MODO 2: COMPARATIVA A vs B                                -->
-      <!-- =================================================================== -->
+      <!-- INSPECTOR MODO 2: COMPARATIVA -->
       <div class="sb-body is-hidden" id="sbCompare">
         <details class="sb-group" open>
-          <summary>
-            <span class="sb-sum-left"><span class="sb-step-dot">1</span> Parámetros del estudio</span>
-            <span class="sb-sum-right"><span id="badgeC1">5a · 14%</span><span class="sb-chevron"></span></span>
-          </summary>
+          <summary>Parámetros del estudio</summary>
           <div class="sb-fields">
             <div class="sb-subtabs-row">
-              <button type="button" class="sb-subtab is-active" data-comp-mode="full">Propuestas completas</button>
+              <button type="button" class="sb-subtab is-active" data-comp-mode="full">Propuestas</button>
               <button type="button" class="sb-subtab" data-comp-mode="direct">Flujos directos</button>
             </div>
             <div class="sb-col">
-              <label for="cStudyName">Título del estudio</label>
+              <label for="cStudyName">Estudio</label>
               <input type="text" id="cStudyName" class="in-txt">
             </div>
             <div class="sb-pair">
-              <div class="sb-col"><label for="cNameA">Alternativa A</label><input type="text" id="cNameA" class="in-txt"></div>
-              <div class="sb-col"><label for="cNameB">Alternativa B</label><input type="text" id="cNameB" class="in-txt"></div>
+              <div class="sb-col"><label for="cNameA">Opción A</label><input type="text" id="cNameA" class="in-txt"></div>
+              <div class="sb-col"><label for="cNameB">Opción B</label><input type="text" id="cNameB" class="in-txt"></div>
             </div>
             <div class="sb-pair">
-              <div class="sb-col"><label for="cYears">Horizonte</label><div class="in-group"><input type="number" id="cYears" class="in-num" min="1" max="20" step="1"><span class="in-addon in-addon-r">años</span></div></div>
-              <div class="sb-col"><label for="cDiscountRate">Costo capital</label><div class="in-group"><input type="number" id="cDiscountRate" class="in-num" step="0.1"><span class="in-addon in-addon-r">%</span></div></div>
+              <div class="sb-col"><label for="cYears">Años</label><input type="number" id="cYears" class="in-num" min="1" max="20" step="1"></div>
+              <div class="sb-col"><label for="cDiscountRate">Costo cap. (%)</label><input type="number" id="cDiscountRate" class="in-num" step="0.1"></div>
             </div>
             <div class="sb-pair">
-              <div class="sb-col"><label for="cTaxRate">ISR</label><div class="in-group"><input type="number" id="cTaxRate" class="in-num" min="0" max="100" step="0.5"><span class="in-addon in-addon-r">%</span></div></div>
-              <div class="sb-col"><label for="cMinPartnerRate">Mín. socios</label><div class="in-group"><input type="number" id="cMinPartnerRate" class="in-num" step="0.1" placeholder="—"><span class="in-addon in-addon-r">%</span></div></div>
+              <div class="sb-col"><label for="cTaxRate">ISR (%)</label><input type="number" id="cTaxRate" class="in-num" min="0" max="100" step="0.5"></div>
+              <div class="sb-col"><label for="cMinPartnerRate">Mín. socios (%)</label><input type="number" id="cMinPartnerRate" class="in-num" step="0.1" placeholder="Opcional"></div>
             </div>
           </div>
         </details>
 
-        <!-- Subpanel Comparativa Completa -->
         <div id="compSbFull">
           <details class="sb-group">
-            <summary>
-              <span class="sb-sum-left"><span class="sb-step-dot">2</span> Equipo actual compartido</span>
-              <span class="sb-sum-right"><span id="badgeC2">$0</span><span class="sb-chevron"></span></span>
-            </summary>
+            <summary>Equipo actual compartido</summary>
             <div class="sb-fields">
               <label class="sb-check"><input type="checkbox" id="cSharedHasRep" checked> Reemplazo de equipo actual</label>
               <div id="cSharedOldFields" class="sb-sub">
                 <div class="sb-pair">
-                  <div class="sb-col"><label for="cOldOrigCost">Costo orig.</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cOldOrigCost" class="in-num" step="10000"></div></div>
-                  <div class="sb-col"><label for="cOldOrigSalvage">Residual orig.</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cOldOrigSalvage" class="in-num" step="10000"></div></div>
+                  <div class="sb-col"><label for="cOldOrigCost">Costo orig. ($)</label><input type="number" id="cOldOrigCost" class="in-num" step="10000"></div>
+                  <div class="sb-col"><label for="cOldOrigSalvage">Residual ($)</label><input type="number" id="cOldOrigSalvage" class="in-num" step="10000"></div>
                 </div>
                 <div class="sb-pair">
-                  <div class="sb-col"><label for="cOldOrigLife">Vida orig.</label><div class="in-group"><input type="number" id="cOldOrigLife" class="in-num" min="1" max="50" step="1"><span class="in-addon in-addon-r">a</span></div></div>
-                  <div class="sb-col"><label for="cOldYearsUsed">Años uso</label><div class="in-group"><input type="number" id="cOldYearsUsed" class="in-num" min="0" max="50" step="1"><span class="in-addon in-addon-r">a</span></div></div>
+                  <div class="sb-col"><label for="cOldOrigLife">Vida (años)</label><input type="number" id="cOldOrigLife" class="in-num" min="1" max="50" step="1"></div>
+                  <div class="sb-col"><label for="cOldYearsUsed">Años uso</label><input type="number" id="cOldYearsUsed" class="in-num" min="0" max="50" step="1"></div>
                 </div>
                 <div class="sb-calc-strip" id="cSharedOldSummary"></div>
                 <label class="sb-check"><input type="checkbox" id="cSharedIncDep" checked> Depreciación incremental</label>
-                <label class="sb-check"><input type="checkbox" id="cSharedDedSalv" checked> Restar residual anterior Año N</label>
+                <label class="sb-check"><input type="checkbox" id="cSharedDedSalv" checked> Restar residual anterior</label>
               </div>
             </div>
           </details>
 
           <details class="sb-group" open>
-            <summary>
-              <span class="sb-sum-left"><span class="sb-step-dot">3</span> Editar propuestas (A / B)</span>
-              <span class="sb-sum-right"><span class="sb-chevron"></span></span>
-            </summary>
+            <summary>Propuestas A y B</summary>
             <div class="sb-fields">
               <div class="sb-subtabs-row">
-                <button type="button" class="sb-subtab is-active" data-edit-side="A" id="tabEditSideA">A: Opción A</button>
-                <button type="button" class="sb-subtab" data-edit-side="B" id="tabEditSideB">B: Opción B</button>
+                <button type="button" class="sb-subtab is-active" data-edit-side="A" id="tabEditSideA">Opción A</button>
+                <button type="button" class="sb-subtab" data-edit-side="B" id="tabEditSideB">Opción B</button>
               </div>
 
-              <!-- Editor A -->
               <div id="compSidePaneA">
-                <div class="sb-row mt-xs"><label for="cFullEquipA">Costo equipo nuevo</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cFullEquipA" class="in-num" step="10000"></div></div>
-                <div class="sb-row mt-xs"><label for="cFullInstallA">Instalación / flete</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cFullInstallA" class="in-num" step="10000"></div></div>
-                <div class="sb-row mt-xs"><label for="cFullWcA">Capital de trabajo</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cFullWcA" class="in-num" step="10000"></div></div>
+                <div class="sb-row mt-xs"><label for="cFullEquipA">Equipo nuevo ($)</label><input type="number" id="cFullEquipA" class="in-num" step="10000"></div>
+                <div class="sb-row mt-xs"><label for="cFullInstallA">Instalación ($)</label><input type="number" id="cFullInstallA" class="in-num" step="10000"></div>
+                <div class="sb-row mt-xs"><label for="cFullWcA">Capital trabajo ($)</label><input type="number" id="cFullWcA" class="in-num" step="10000"></div>
                 <div class="sb-row mt-xs">
                   <label for="cFullOldSaleModeA">Venta eq. actual</label>
                   <select id="cFullOldSaleModeA" class="in-sel"><option value="pctBook">% valor libros</option><option value="amount">Monto fijo ($)</option></select>
@@ -393,11 +312,11 @@
                 <div class="sb-row mt-xs"><label for="cFullResValA" id="cLblResA">Residual ($)</label><input type="number" id="cFullResValA" class="in-num" step="10000"></div>
                 <div class="sb-row mt-xs">
                   <label for="cFullOpModeA">Operación</label>
-                  <select id="cFullOpModeA" class="in-sel"><option value="savings">Aum. y ahorros</option><option value="beforeAfter">Actual vs nueva</option></select>
+                  <select id="cFullOpModeA" class="in-sel"><option value="savings">Ahorros</option><option value="beforeAfter">Actual vs nueva</option></select>
                 </div>
                 <div id="cFullOpSavingsA" class="mt-xs">
                   <table class="sb-mini-table">
-                    <thead><tr><th style="width:26px;">Año</th><th>Aum. Vtas</th><th>Dism. MO</th><th>Ah. MP</th></tr></thead>
+                    <thead><tr><th style="width:26px;">Año</th><th>Ventas</th><th>M.O.</th><th>M.P.</th></tr></thead>
                     <tbody id="cFullSavBodyA"></tbody>
                   </table>
                 </div>
@@ -415,15 +334,14 @@
                 </div>
                 <div class="sb-row mt-xs">
                   <label for="cInterpModeA">Tablas TIR</label>
-                  <select id="cInterpModeA" class="in-sel"><option value="both">Ambas tablas</option><option value="smartSingle">Solo 1 útil</option></select>
+                  <select id="cInterpModeA" class="in-sel"><option value="both">Ambas</option><option value="smartSingle">Solo útil</option></select>
                 </div>
               </div>
 
-              <!-- Editor B -->
               <div id="compSidePaneB" class="is-hidden">
-                <div class="sb-row mt-xs"><label for="cFullEquipB">Costo equipo nuevo</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cFullEquipB" class="in-num" step="10000"></div></div>
-                <div class="sb-row mt-xs"><label for="cFullInstallB">Instalación / flete</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cFullInstallB" class="in-num" step="10000"></div></div>
-                <div class="sb-row mt-xs"><label for="cFullWcB">Capital de trabajo</label><div class="in-group"><span class="in-addon">$</span><input type="number" id="cFullWcB" class="in-num" step="10000"></div></div>
+                <div class="sb-row mt-xs"><label for="cFullEquipB">Equipo nuevo ($)</label><input type="number" id="cFullEquipB" class="in-num" step="10000"></div>
+                <div class="sb-row mt-xs"><label for="cFullInstallB">Instalación ($)</label><input type="number" id="cFullInstallB" class="in-num" step="10000"></div>
+                <div class="sb-row mt-xs"><label for="cFullWcB">Capital trabajo ($)</label><input type="number" id="cFullWcB" class="in-num" step="10000"></div>
                 <div class="sb-row mt-xs">
                   <label for="cFullOldSaleModeB">Venta eq. actual</label>
                   <select id="cFullOldSaleModeB" class="in-sel"><option value="amount">Monto fijo ($)</option><option value="pctBook">% valor libros</option></select>
@@ -436,11 +354,11 @@
                 <div class="sb-row mt-xs"><label for="cFullResValB" id="cLblResB">% costo total</label><input type="number" id="cFullResValB" class="in-num" step="1"></div>
                 <div class="sb-row mt-xs">
                   <label for="cFullOpModeB">Operación</label>
-                  <select id="cFullOpModeB" class="in-sel"><option value="beforeAfter">Actual vs nueva</option><option value="savings">Aum. y ahorros</option></select>
+                  <select id="cFullOpModeB" class="in-sel"><option value="beforeAfter">Actual vs nueva</option><option value="savings">Ahorros</option></select>
                 </div>
                 <div id="cFullOpSavingsB" class="is-hidden mt-xs">
                   <table class="sb-mini-table">
-                    <thead><tr><th style="width:26px;">Año</th><th>Aum. Vtas</th><th>Dism. MO</th><th>Ah. MP</th></tr></thead>
+                    <thead><tr><th style="width:26px;">Año</th><th>Ventas</th><th>M.O.</th><th>M.P.</th></tr></thead>
                     <tbody id="cFullSavBodyB"></tbody>
                   </table>
                 </div>
@@ -458,54 +376,35 @@
                 </div>
                 <div class="sb-row mt-xs">
                   <label for="cInterpModeB">Tablas TIR</label>
-                  <select id="cInterpModeB" class="in-sel"><option value="smartSingle">Solo 1 útil</option><option value="both">Ambas tablas</option></select>
+                  <select id="cInterpModeB" class="in-sel"><option value="smartSingle">Solo útil</option><option value="both">Ambas</option></select>
                 </div>
               </div>
             </div>
           </details>
         </div>
 
-        <!-- Subpanel Comparativa Flujos Directos -->
         <div id="compSbDirect" class="is-hidden">
           <details class="sb-group" open>
-            <summary>
-              <span class="sb-sum-left"><span class="sb-step-dot">2</span> Inversión neta directa (A / B)</span>
-              <span class="sb-sum-right"><span class="sb-chevron"></span></span>
-            </summary>
+            <summary>Inversión inicial (A / B)</summary>
             <div class="sb-fields">
               <table class="sb-mini-table">
-                <thead>
-                  <tr>
-                    <th style="text-align:left;">Concepto</th>
-                    <th id="thDirInvA">A</th>
-                    <th id="thDirInvB">B</th>
-                  </tr>
-                </thead>
+                <thead><tr><th style="text-align:left;">Concepto</th><th id="thDirInvA">A</th><th id="thDirInvB">B</th></tr></thead>
                 <tbody>
                   <tr><td>Equipo nuevo</td><td><input type="number" id="cDirEquipA" class="in-cell" step="10000"></td><td><input type="number" id="cDirEquipB" class="in-cell" step="10000"></td></tr>
                   <tr><td>Instalación</td><td><input type="number" id="cDirInstallA" class="in-cell" step="10000"></td><td><input type="number" id="cDirInstallB" class="in-cell" step="10000"></td></tr>
                   <tr><td>Cap. trabajo</td><td><input type="number" id="cDirWcA" class="in-cell" step="10000"></td><td><input type="number" id="cDirWcB" class="in-cell" step="10000"></td></tr>
-                  <tr><td>Venta eq. ant.</td><td><input type="number" id="cDirOldSaleA" class="in-cell" step="10000"></td><td><input type="number" id="cDirOldSaleB" class="in-cell" step="10000"></td></tr>
-                  <tr><td>Val. libros ant.</td><td><input type="number" id="cDirOldBookA" class="in-cell" step="10000"></td><td><input type="number" id="cDirOldBookB" class="in-cell" step="10000"></td></tr>
+                  <tr><td>Venta anterior</td><td><input type="number" id="cDirOldSaleA" class="in-cell" step="10000"></td><td><input type="number" id="cDirOldSaleB" class="in-cell" step="10000"></td></tr>
+                  <tr><td>Libros ant.</td><td><input type="number" id="cDirOldBookA" class="in-cell" step="10000"></td><td><input type="number" id="cDirOldBookB" class="in-cell" step="10000"></td></tr>
                   <tr><td>Desecho Año N</td><td><input type="number" id="cDirTermA" class="in-cell" step="10000"></td><td><input type="number" id="cDirTermB" class="in-cell" step="10000"></td></tr>
                 </tbody>
               </table>
             </div>
           </details>
           <details class="sb-group" open>
-            <summary>
-              <span class="sb-sum-left"><span class="sb-step-dot">3</span> Flujos incrementales (Años 1–N)</span>
-              <span class="sb-sum-right"><span class="sb-chevron"></span></span>
-            </summary>
+            <summary>Flujos anuales (A / B)</summary>
             <div class="sb-fields">
               <table class="sb-mini-table">
-                <thead>
-                  <tr>
-                    <th style="width:28px;">Año</th>
-                    <th id="thDirFlA">Flujo A ($)</th>
-                    <th id="thDirFlB">Flujo B ($)</th>
-                  </tr>
-                </thead>
+                <thead><tr><th style="width:28px;">Año</th><th id="thDirFlA">A ($)</th><th id="thDirFlB">B ($)</th></tr></thead>
                 <tbody id="compDirectFlowsBody"></tbody>
               </table>
             </div>
@@ -515,107 +414,68 @@
     </aside>
 
     <!-- ===================================================================== -->
-    <!-- ÁREA PRINCIPAL DERECHA: HOJA DE RESULTADOS Y TABLAS CRUDAS            -->
+    <!-- ÁREA PRINCIPAL DERECHA                                                -->
     <!-- ===================================================================== -->
-    <main class="workspace" id="resultsAnchor">
-      <div class="ws-cmdbar no-print">
-        <div class="ws-cmd-left">
-          <button type="button" class="btn" id="btnToggleSidebar">Ocultar panel</button>
-          <div class="ws-jumps" id="jumpsSingle">
-            <a href="#sec1" class="ws-jump">1. Inversión</a>
-            <a href="#sec2" class="ws-jump">2. Deprec.</a>
-            <a href="#sec3" class="ws-jump">3. Resultados</a>
-            <a href="#sec4" class="ws-jump">4. Terminal</a>
-            <a href="#sec5" class="ws-jump">5. Flujos</a>
-            <a href="#sec6" class="ws-jump">6. VAN/TIR</a>
-            <a href="#sec7" class="ws-jump">7. Perfil</a>
-            <a href="#sec8" class="ws-jump">8. Interp.</a>
-          </div>
-          <div class="ws-jumps is-hidden" id="jumpsCompare">
-            <a href="#csec1" class="ws-jump">1. Inversión</a>
-            <a href="#csec2" class="ws-jump">2. Dep/Term</a>
-            <a href="#csec3" class="ws-jump">3. Flujos</a>
-            <a href="#csec4" class="ws-jump">4. Evaluación</a>
-            <a href="#csec5" class="ws-jump">5. Interp.</a>
-            <a href="#csec6" class="ws-jump">6. Curvas</a>
+    <main class="workspace">
+      <div class="ws-topbar">
+        <div class="ws-top-left">
+          <button type="button" class="btn no-print" id="btnToggleSidebar">Ocultar panel</button>
+          <div class="ws-title-group">
+            <h2 class="doc-title" id="activeDocTitle">Empresa A: Manufacturas del Bajío</h2>
+            <div class="doc-meta" id="activeDocMeta"></div>
           </div>
         </div>
-        <div class="ws-cmd-right">
-          <button type="button" class="btn" id="btnExportCsv">Exportar CSV</button>
-          <button type="button" class="btn btn-primary" id="btnPrint">Imprimir / PDF</button>
+        <div class="ws-top-right no-print">
+          <button type="button" class="btn" id="btnExportCsv">CSV</button>
+          <button type="button" class="btn btn-primary" id="btnPrint">Imprimir</button>
         </div>
       </div>
 
       <div class="ws-content">
-        <!-- ================================================================= -->
-        <!-- VISTA 1: HOJA DE SOLUCIÓN INDIVIDUAL                              -->
-        <!-- ================================================================= -->
+        <!-- VISTA 1: INDIVIDUAL -->
         <div id="viewSingle" class="ws-view is-active">
-          <div class="doc-head">
-            <h2 class="doc-title" id="solTitle">Empresa A: Manufacturas del Bajío</h2>
-            <div class="doc-meta" id="solMeta"></div>
-          </div>
-
-          <!-- Tira tabular de resumen -->
           <div class="table-scroll">
             <table class="summary-strip">
               <thead>
                 <tr>
                   <th>Inversión Neta</th>
-                  <th>Suma VP (1..N)</th>
                   <th id="sumNpvHead">VAN (12.0%)</th>
-                  <th>TIR Exacta</th>
-                  <th>Índice (PI)</th>
-                  <th>Método Pago</th>
-                  <th style="text-align:center;">Dictamen</th>
+                  <th>TIR</th>
+                  <th>Recuperación</th>
+                  <th style="text-align:center;">Decisión</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><span id="sumNetInv">$0</span><span class="sum-sub">Año 0</span></td>
-                  <td><span id="sumVP">$0</span><span class="sum-sub">Flujos descontados</span></td>
-                  <td><span id="sumNpv">$0</span><span class="sum-sub" id="sumNpvSub">Valor neto</span></td>
-                  <td><span id="sumIrr">0.00%</span><span class="sum-sub" id="sumIrrSub">vs tasa</span></td>
-                  <td><span id="sumPi">0.00</span><span class="sum-sub">VP / Inversión</span></td>
-                  <td><span id="sumPayback">—</span><span class="sum-sub" id="sumPaybackSub">Simple</span></td>
+                  <td id="sumNetInv">$0</td>
+                  <td id="sumNpv">$0</td>
+                  <td id="sumIrr">0.00%</td>
+                  <td id="sumPayback">—</td>
                   <td id="sumVerdict">—</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <!-- [01] INVERSIÓN NETA -->
-          <section class="ledger-block" id="sec1">
+          <section class="ledger-block">
             <div class="ledger-head">
               <span class="ledger-title">1. Inversión Neta (Año 0)</span>
               <span class="ledger-tag" id="tagType"></span>
             </div>
             <div class="table-scroll">
-              <table class="raw-grid raw-2col">
-                <thead><tr><th>Concepto</th><th class="num">Importe (MXN)</th></tr></thead>
-                <tbody id="solTable1Body"></tbody>
-              </table>
+              <table class="raw-grid raw-2col"><tbody id="solTable1Body"></tbody></table>
             </div>
           </section>
 
-          <!-- [02] DEPRECIACIÓN ANUAL -->
-          <section class="ledger-block" id="sec2">
-            <div class="ledger-head">
-              <span class="ledger-title">2. Depreciación Anual (Línea Recta)</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">2. Depreciación Anual</span></div>
             <div class="table-scroll">
-              <table class="raw-grid raw-2col">
-                <thead><tr><th>Concepto</th><th class="num">Importe / Dato</th></tr></thead>
-                <tbody id="solTable2Body"></tbody>
-              </table>
+              <table class="raw-grid raw-2col"><tbody id="solTable2Body"></tbody></table>
             </div>
           </section>
 
-          <!-- [03] ESTADO DE RESULTADOS Y FLUJO OPERATIVO -->
-          <section class="ledger-block" id="sec3">
-            <div class="ledger-head">
-              <span class="ledger-title">3. Estado de Resultados Proyectado y Flujo de Efectivo Operativo</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">3. Estado de Resultados y Flujo Operativo</span></div>
             <div class="table-scroll">
               <table class="raw-grid">
                 <thead id="solTable3Head"></thead>
@@ -624,24 +484,15 @@
             </div>
           </section>
 
-          <!-- [04] FLUJO TERMINAL -->
-          <section class="ledger-block" id="sec4">
-            <div class="ledger-head">
-              <span class="ledger-title" id="solBar4Title">4. Flujo Terminal (Año 5)</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title" id="solBar4Title">4. Flujo Terminal (Año 5)</span></div>
             <div class="table-scroll">
-              <table class="raw-grid raw-2col">
-                <thead><tr><th>Concepto</th><th class="num">Importe (MXN)</th></tr></thead>
-                <tbody id="solTable4Body"></tbody>
-              </table>
+              <table class="raw-grid raw-2col"><tbody id="solTable4Body"></tbody></table>
             </div>
           </section>
 
-          <!-- [05] FLUJOS NETOS DE EFECTIVO -->
-          <section class="ledger-block" id="sec5">
-            <div class="ledger-head">
-              <span class="ledger-title">5. Flujos Netos de Efectivo del Proyecto y Valor Presente</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">5. Flujos Netos del Proyecto y Valor Presente</span></div>
             <div class="table-scroll">
               <table class="raw-grid">
                 <thead id="solTable5Head"></thead>
@@ -650,79 +501,47 @@
             </div>
           </section>
 
-          <!-- [06] RESULTADOS -->
-          <section class="ledger-block" id="sec6">
-            <div class="ledger-head">
-              <span class="ledger-title">6. Resultados: VAN, TIR, Método de Pago y Decisión</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">6. Resultados: VAN, TIR y Decisión</span></div>
             <div class="table-scroll">
-              <table class="raw-grid raw-2col">
-                <thead><tr><th>Indicador / Criterio</th><th class="num">Resultado</th></tr></thead>
-                <tbody id="solTable6Body"></tbody>
-              </table>
+              <table class="raw-grid raw-2col"><tbody id="solTable6Body"></tbody></table>
             </div>
           </section>
 
-          <!-- [07] PERFIL DEL VAN -->
-          <section class="ledger-block" id="sec7">
+          <section class="ledger-block">
             <div class="ledger-head">
-              <span class="ledger-title">7. Perfil del VAN (Sensibilidad a la Tasa de Descuento)</span>
+              <span class="ledger-title">7. Perfil del VAN</span>
               <div class="no-print" style="display:flex;gap:6px;">
                 <button type="button" class="btn btn-xs" id="btnAddProfileRate">+ Tasa</button>
-                <button type="button" class="btn btn-xs" id="btnAutoProfileRates">Ajustar rango</button>
+                <button type="button" class="btn btn-xs" id="btnRemoveProfileRate">− Quitar</button>
               </div>
             </div>
             <div class="split-profile">
               <div>
                 <table class="raw-grid">
-                  <thead>
-                    <tr>
-                      <th class="num">Tasa (%)</th>
-                      <th class="num">VAN (MXN)</th>
-                      <th class="ctr no-print" style="width:34px;">×</th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th class="num">Tasa (%)</th><th class="num">VAN</th></tr></thead>
                   <tbody id="solTable7Body"></tbody>
                 </table>
-                <p class="raw-footnote">Puede editar las tasas directamente. El VAN cruza cero en la TIR.</p>
+                <p class="raw-footnote">Las tasas pueden editarse directamente.</p>
               </div>
-              <div class="chart-wrap">
-                <div id="singleNpvChart"></div>
-              </div>
+              <div class="chart-wrap"><div id="singleNpvChart"></div></div>
             </div>
           </section>
 
-          <!-- [08] INTERPOLACIÓN TIR -->
-          <section class="ledger-block" id="sec8">
-            <div class="ledger-head">
-              <span class="ledger-title">8. Método TIR / TIU por Interpolación (Tasas de Referencia)</span>
-              <span class="ledger-tag">Ajustable en el paso 5 del panel izquierdo</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">8. Interpolación de TIR (Tasas de Referencia)</span></div>
             <div class="interp-wrap" id="singleInterpOutput"></div>
           </section>
         </div>
 
-        <!-- ================================================================= -->
-        <!-- VISTA 2: COMPARATIVA DE ALTERNATIVAS (A vs B)                     -->
-        <!-- ================================================================= -->
+        <!-- VISTA 2: COMPARATIVA -->
         <div id="viewCompare" class="ws-view">
-          <div class="doc-head">
-            <h2 class="doc-title" id="compSolTitle">Estudio Comparativo</h2>
-            <div class="doc-meta" id="compSolMeta"></div>
-          </div>
-
-          <section class="ledger-block" id="csec1">
-            <div class="ledger-head">
-              <span class="ledger-title">1. Inversión Neta Comparativa (Año 0)</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">1. Inversión Neta Comparativa (Año 0)</span></div>
             <div class="table-scroll">
               <table class="raw-grid">
                 <thead>
-                  <tr>
-                    <th>Concepto</th>
-                    <th class="num" id="thComp1A">Opción A</th>
-                    <th class="num" id="thComp1B">Opción B</th>
-                  </tr>
+                  <tr><th>Concepto</th><th class="num" id="thComp1A">A</th><th class="num" id="thComp1B">B</th></tr>
                 </thead>
                 <tbody id="compTable1Body"></tbody>
               </table>
@@ -730,27 +549,19 @@
           </section>
 
           <section class="ledger-block" id="csec2">
-            <div class="ledger-head">
-              <span class="ledger-title">2. Depreciación Anual y Flujo Terminal (Año N)</span>
-            </div>
+            <div class="ledger-head"><span class="ledger-title">2. Depreciación y Flujo Terminal</span></div>
             <div class="table-scroll">
               <table class="raw-grid">
                 <thead>
-                  <tr>
-                    <th>Concepto</th>
-                    <th class="num" id="thComp2A">Opción A</th>
-                    <th class="num" id="thComp2B">Opción B</th>
-                  </tr>
+                  <tr><th>Concepto</th><th class="num" id="thComp2A">A</th><th class="num" id="thComp2B">B</th></tr>
                 </thead>
                 <tbody id="compTable2Body"></tbody>
               </table>
             </div>
           </section>
 
-          <section class="ledger-block" id="csec3">
-            <div class="ledger-head">
-              <span class="ledger-title">3. Flujos Netos de Efectivo y Valor Presente (Año 0 a N)</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">3. Flujos Netos y Valor Presente</span></div>
             <div class="table-scroll">
               <table class="raw-grid">
                 <thead id="compTable3Head"></thead>
@@ -759,44 +570,35 @@
             </div>
           </section>
 
-          <section class="ledger-block" id="csec4">
-            <div class="ledger-head">
-              <span class="ledger-title">4. Evaluación Comparativa: VAN, Método de Pago y TIR</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">4. Evaluación Comparativa</span></div>
             <div class="table-scroll">
               <table class="raw-grid">
                 <thead>
-                  <tr>
-                    <th>Indicador</th>
-                    <th class="num" id="thComp4A">Opción A</th>
-                    <th class="num" id="thComp4B">Opción B</th>
-                    <th class="num" id="thComp4Inc">Incremental</th>
-                  </tr>
+                  <tr><th>Indicador</th><th class="num" id="thComp4A">A</th><th class="num" id="thComp4B">B</th><th class="num" id="thComp4Inc">Incremental</th></tr>
                 </thead>
                 <tbody id="compTable4Body"></tbody>
               </table>
             </div>
           </section>
 
-          <section class="ledger-block" id="csec5">
-            <div class="ledger-head">
-              <span class="ledger-title">5. Tablas de Interpolación de TIR / TIU (Tasas de Referencia)</span>
-            </div>
+          <section class="ledger-block">
+            <div class="ledger-head"><span class="ledger-title">5. Interpolación de TIR</span></div>
             <div class="interp-wrap" id="compInterpOutput"></div>
           </section>
 
-          <section class="ledger-block" id="csec6">
+          <section class="ledger-block">
             <div class="ledger-head">
-              <span class="ledger-title">6. Perfil del VAN Comparativo (Curvas A vs B y Tasa de Cruce)</span>
+              <span class="ledger-title">6. Perfil del VAN Comparativo</span>
               <span class="ledger-tag" id="compChartNote"></span>
             </div>
-            <div class="chart-wrap" style="border:1px solid var(--line-frame);padding:12px;">
+            <div class="chart-wrap" style="border:1px solid var(--line-frame);padding:14px;">
               <div id="compNpvChart"></div>
             </div>
           </section>
 
           <div class="verdict-bar" id="compRecStrip">
-            <div class="verdict-bar-title" id="compRecTitle">Recomendación: —</div>
+            <div class="verdict-bar-title" id="compRecTitle">Recomendación</div>
             <div id="compRecDetail"></div>
           </div>
         </div>
