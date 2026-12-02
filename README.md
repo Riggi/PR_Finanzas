@@ -25,7 +25,7 @@ Evalúa un proyecto (reemplazo, expansión o modernización) y genera 8 bloques 
 5. **Flujos Netos del Proyecto y Valor Presente:** construye la línea de tiempo (Año 0 a N), factores de descuento, valor presente por periodo y flujo acumulado.
 6. **Resultados y Decisión:** presenta Suma de VP, VAN, TIR exacta, Índice de Rentabilidad (PI), Payback simple y descontado, y el dictamen automático (`ACEPTAR` o `RECHAZAR`).
 7. **Perfil del VAN:** tabla interactiva con tasas de descuento editables para observar el cambio de signo del VAN alrededor de la TIR.
-8. **Interpolación de TIR / TIU:** elabora tablas de descuento con dos tasas de referencia y calcula la TIR por interpolación lineal. Permite mostrar ambas tablas o decidir automáticamente qué tasa usar junto con el costo de capital para encerrar `VAN = 0`.
+8. **Interpolación de TIR / TIU:** elabora tablas de descuento para tasas de referencia y calcula la TIR por interpolación lineal. Permite mostrar ambas tablas o decidir automáticamente qué tasa usar junto con el costo de capital para encerrar `VAN = 0`.
 
 ### Modo 2 · Comparativa de Alternativas (A vs B)
 Compara dos propuestas mutuamente excluyentes lado a lado:
