@@ -478,6 +478,15 @@
     var m = res.metrics;
     var n = res.years;
 
+    // Insignias en vivo del panel lateral
+    el('badgeS1').textContent = n + 'a · ' + fmtPct(m.discountRatePct, 1);
+    el('badgeS2').textContent = fmtCompact(inv.netInvestment);
+    el('badgeS3').textContent = fmtCompact(dep.effectiveAnnualDep) + '/a';
+    var opLabels = { growth: 'Tasas', savings: 'Ahorros', beforeAfter: 'Actual/Nva', direct: 'Directos' };
+    el('badgeS4').textContent = opLabels[res.opMode] || 'Operación';
+    var r1v = state.single.interpRate1, r2v = state.single.interpRate2;
+    el('badgeS5').textContent = (r1v !== '' && r2v !== '') ? (r1v + '% / ' + r2v + '%') : 'Opcional';
+
     // Resúmenes en sidebar
     el('oldHistorySummary').textContent = 'Dep. ant: ' + fmtAcct(old.oldAnnualDep) + ' · V. libros: ' + fmtAcct(old.bookValue);
     var sInc = (Number(state.single.salesProposed) || 0) - (Number(state.single.salesCurrent) || 0);
@@ -485,8 +494,8 @@
     el('beforeAfterSummary').textContent = '+Ventas: ' + fmtAcct(sInc) + ' · +Ahorro: ' + fmtAcct(cSav) + ' · Total: ' + fmtAcct(sInc + cSav);
 
     // Cabecera de hoja
-    el('solTitle').textContent = (state.single.name || 'PROYECTO DE INVERSIÓN').toUpperCase();
-    el('solMeta').textContent = res.projectType + ' | ' + n + ' años | i = ' + fmtPct(m.discountRatePct, 1) + ' | ISR = ' + fmtPct(res.taxRatePct, 1);
+    el('solTitle').textContent = state.single.name || 'Proyecto de Inversión';
+    el('solMeta').textContent = res.projectType + ' · ' + n + ' años · Costo de capital ' + fmtPct(m.discountRatePct, 1) + ' · ISR ' + fmtPct(res.taxRatePct, 1);
 
     // Tira tabular de resumen en una fila
     el('sumNetInv').textContent = fmtAcct(inv.netInvestment);
@@ -495,11 +504,16 @@
     var sNpv = el('sumNpv');
     sNpv.textContent = fmtAcct(m.npv);
     sNpv.className = m.npv > 0 ? 'val-pos' : (m.npv < 0 ? 'val-neg' : '');
+    el('sumNpvSub').textContent = m.npv > 0 ? 'Genera valor' : 'No genera valor';
     var sIrr = el('sumIrr');
     sIrr.textContent = m.irrPct !== null ? fmtPct(m.irrPct, 2) : 'N/A';
     sIrr.className = m.irrPct !== null ? (m.irrPct >= m.hurdleRateDec * 100 ? 'val-pos' : 'val-neg') : '';
+    el('sumIrrSub').textContent = m.irrPct !== null
+      ? ('Margen: ' + ((m.irrPct - m.discountRatePct) >= 0 ? '+' : '') + (m.irrPct - m.discountRatePct).toFixed(2) + ' pp')
+      : 'Sin raíz';
     el('sumPi').textContent = m.pi !== null ? fmtDec(m.pi, 2) : 'N/A';
     el('sumPayback').textContent = m.paybackSimple !== null ? fmtDec(m.paybackSimple, 2) + ' años' : 'No recup.';
+    el('sumPaybackSub').textContent = m.paybackDiscounted !== null ? ('Desc: ' + fmtDec(m.paybackDiscounted, 2) + ' años') : 'Simple';
     var sVer = el('sumVerdict');
     sVer.textContent = m.accepted ? 'ACEPTAR' : 'RECHAZAR';
     sVer.className = m.accepted ? 'is-accept' : 'is-reject';
@@ -599,7 +613,7 @@
     el('solTable3Body').innerHTML = t3Body;
 
     // [04] FLUJO TERMINAL
-    el('solBar4Title').textContent = '[04] FLUJO TERMINAL (AÑO ' + n + ')';
+    el('solBar4Title').textContent = '4. Flujo Terminal (Año ' + n + ')';
     var ts = term.sale;
     var t4 = [
       { l: 'Recuperación del capital de trabajo', v: term.wcRecovered },
@@ -855,12 +869,14 @@
     el('thDirFlA').textContent = res.nameA;
     el('thDirFlB').textContent = res.nameB;
 
-    el('compSolTitle').textContent = res.studyName.toUpperCase();
-    el('compSolMeta').textContent = n + ' años | Costo capital = ' + fmtPct(res.discountRatePct, 1) +
-      (res.minPartnerRatePct !== null ? (' | Mín. socios = ' + fmtPct(res.minPartnerRatePct, 1)) : '') +
-      ' | ISR = ' + fmtPct(res.taxRatePct, 1);
+    el('compSolTitle').textContent = res.studyName;
+    el('compSolMeta').textContent = n + ' años · Costo de capital ' + fmtPct(res.discountRatePct, 1) +
+      (res.minPartnerRatePct !== null ? (' · Mín. socios ' + fmtPct(res.minPartnerRatePct, 1)) : '') +
+      ' · ISR ' + fmtPct(res.taxRatePct, 1);
 
     var shOld = A.investment.oldInfo;
+    el('badgeC1').textContent = n + 'a · ' + fmtPct(res.discountRatePct, 1);
+    el('badgeC2').textContent = fmtCompact(shOld.bookValue);
     el('cSharedOldSummary').textContent = 'Dep. ant: ' + fmtAcct(shOld.oldAnnualDep) + ' · V. libros: ' + fmtAcct(shOld.bookValue);
 
     ['thComp1', 'thComp2', 'thComp4'].forEach(function (p) {
@@ -1000,7 +1016,7 @@
     var flows = res.metrics.cashFlows;
     var discPct = res.metrics.discountRatePct;
     var irrPct = res.metrics.irrPct;
-    var plum = '#3B0764';
+    var plum = '#5B21B6';
 
     var maxRate = Math.max(25, Math.ceil(discPct * 1.6 / 5) * 5);
     res.npvProfile.forEach(function (pt) {
@@ -1041,22 +1057,22 @@
     }
 
     var svg = ['<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '">'];
-    svg.push('<rect x="' + mL + '" y="' + mT + '" width="' + pW + '" height="' + pH + '" fill="#FFFFFF" stroke="#260642" stroke-width="1"/>');
+    svg.push('<rect x="' + mL + '" y="' + mT + '" width="' + pW + '" height="' + pH + '" fill="#FFFFFF" stroke="#9B8CB8" stroke-width="1"/>');
 
     for (var gy = 0; gy <= 4; gy++) {
       var vy = minY + ((maxY - minY) * gy) / 4;
       var py = yMap(vy);
-      svg.push('<line x1="' + mL + '" y1="' + py.toFixed(1) + '" x2="' + (W - mR) + '" y2="' + py.toFixed(1) + '" stroke="#DFD8E8" stroke-width="1"/>');
-      svg.push('<text x="' + (mL - 6) + '" y="' + (py + 3.5).toFixed(1) + '" text-anchor="end" font-family="Consolas,monospace" font-size="9.5" fill="#463E54">' + fmtCompact(vy) + '</text>');
+      svg.push('<line x1="' + mL + '" y1="' + py.toFixed(1) + '" x2="' + (W - mR) + '" y2="' + py.toFixed(1) + '" stroke="#EAE5F3" stroke-width="1"/>');
+      svg.push('<text x="' + (mL - 6) + '" y="' + (py + 3.5).toFixed(1) + '" text-anchor="end" font-family="Consolas,monospace" font-size="9.5" fill="#5A516B">' + fmtCompact(vy) + '</text>');
     }
     var xStep = maxRate <= 35 ? 5 : 10;
     for (var gx = 0; gx <= maxRate; gx += xStep) {
       var px = xMap(gx);
-      svg.push('<line x1="' + px.toFixed(1) + '" y1="' + mT + '" x2="' + px.toFixed(1) + '" y2="' + (H - mB) + '" stroke="#DFD8E8" stroke-width="1"/>');
-      svg.push('<text x="' + px.toFixed(1) + '" y="' + (H - mB + 12) + '" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#463E54">' + gx + '%</text>');
+      svg.push('<line x1="' + px.toFixed(1) + '" y1="' + mT + '" x2="' + px.toFixed(1) + '" y2="' + (H - mB) + '" stroke="#EAE5F3" stroke-width="1"/>');
+      svg.push('<text x="' + px.toFixed(1) + '" y="' + (H - mB + 12) + '" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#5A516B">' + gx + '%</text>');
     }
     if (yZero >= mT && yZero <= H - mB) {
-      svg.push('<line x1="' + mL + '" y1="' + yZero.toFixed(1) + '" x2="' + (W - mR) + '" y2="' + yZero.toFixed(1) + '" stroke="#260642" stroke-width="1.2"/>');
+      svg.push('<line x1="' + mL + '" y1="' + yZero.toFixed(1) + '" x2="' + (W - mR) + '" y2="' + yZero.toFixed(1) + '" stroke="#6B5B8A" stroke-width="1.2"/>');
     }
 
     var pathD = pts.map(function (p, idx) { return (idx === 0 ? 'M' : 'L') + xMap(p.r).toFixed(1) + ',' + yMap(p.v).toFixed(1); }).join(' ');
@@ -1084,8 +1100,8 @@
 
   function renderCompNpvChart(res) {
     var container = el('compNpvChart');
-    var colorA = '#3B0764';
-    var colorB = '#0D0B12';
+    var colorA = '#5B21B6';
+    var colorB = '#334155';
     var A = res.evalA, B = res.evalB;
     var discPct = res.discountRatePct;
     var crossPct = res.incremental.metrics.irrPct;
@@ -1305,6 +1321,16 @@
   }
 
   function bindEvents() {
+    // Expandir / Contraer todos los grupos del panel izquierdo
+    el('btnExpandAll').addEventListener('click', function () {
+      var container = state.mode === 'single' ? el('sbSingle') : el('sbCompare');
+      var groups = container.querySelectorAll('details.sb-group');
+      var anyClosed = false;
+      groups.forEach(function (d) { if (!d.open) anyClosed = true; });
+      groups.forEach(function (d) { d.open = anyClosed; });
+      el('btnExpandAll').textContent = anyClosed ? 'Contraer todo' : 'Expandir todo';
+    });
+
     // Toggle panel izquierdo
     el('btnToggleSidebar').addEventListener('click', function () {
       var collapsed = el('workbench').classList.toggle('is-sidebar-collapsed');
