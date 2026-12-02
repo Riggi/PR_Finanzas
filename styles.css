@@ -609,56 +609,10 @@ body {
   color: var(--ink-bad);
 }
 
-/* Perfil del VAN + Gráfico */
-.split-profile {
-  display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-  border: 1px solid var(--line-frame);
-  padding: 16px;
-  background-color: var(--surface);
-}
-
 .raw-footnote {
-  margin: 8px 0 0;
+  margin: 7px 0 0;
   font-size: 12px;
   color: var(--ink-muted);
-}
-
-.chart-wrap {
-  border: 1px solid var(--line-grid);
-  background-color: var(--surface);
-  padding: 12px;
-}
-
-.chart-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.chart-legend {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 8px;
-  margin-top: 8px;
-  border-top: 1px solid var(--line-soft);
-  font-size: 12px;
-  color: var(--ink-dim);
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend-mark {
-  width: 12px;
-  height: 3px;
-  display: inline-block;
 }
 
 /* Tablas de interpolación */
@@ -771,7 +725,6 @@ body {
     border-right: none;
     border-bottom: 2px solid var(--plum-800);
   }
-  .split-profile { grid-template-columns: 1fr; }
   .ws-topbar, .ws-content { padding-left: 16px; padding-right: 16px; }
 }
 

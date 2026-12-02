@@ -516,16 +516,13 @@
                 <button type="button" class="btn btn-xs" id="btnRemoveProfileRate">− Quitar</button>
               </div>
             </div>
-            <div class="split-profile">
-              <div>
-                <table class="raw-grid">
-                  <thead><tr><th class="num">Tasa (%)</th><th class="num">VAN</th></tr></thead>
-                  <tbody id="solTable7Body"></tbody>
-                </table>
-                <p class="raw-footnote">Las tasas pueden editarse directamente.</p>
-              </div>
-              <div class="chart-wrap"><div id="singleNpvChart"></div></div>
+            <div class="table-scroll">
+              <table class="raw-grid raw-2col">
+                <thead><tr><th class="num">Tasa (%)</th><th class="num">VAN</th></tr></thead>
+                <tbody id="solTable7Body"></tbody>
+              </table>
             </div>
+            <p class="raw-footnote">Las tasas pueden editarse directamente. El VAN cambia de signo en la TIR.</p>
           </section>
 
           <section class="ledger-block">
@@ -585,16 +582,6 @@
           <section class="ledger-block">
             <div class="ledger-head"><span class="ledger-title">5. Interpolación de TIR</span></div>
             <div class="interp-wrap" id="compInterpOutput"></div>
-          </section>
-
-          <section class="ledger-block">
-            <div class="ledger-head">
-              <span class="ledger-title">6. Perfil del VAN Comparativo</span>
-              <span class="ledger-tag" id="compChartNote"></span>
-            </div>
-            <div class="chart-wrap" style="border:1px solid var(--line-frame);padding:14px;">
-              <div id="compNpvChart"></div>
-            </div>
           </section>
 
           <div class="verdict-bar" id="compRecStrip">
